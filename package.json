@@ -1,0 +1,62 @@
+{
+  "name": "@epscheduler/plugin-feishu",
+  "version": "1.2.2",
+  "description": "Generic Feishu workflow nodes for EPScheduler",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "epscheduler": ">=1.0.0 <2"
+  },
+  "epscheduler": {
+    "apiVersion": 1,
+    "displayName": "\u98de\u4e66\u8282\u70b9",
+    "description": "\u53d1\u9001\u98de\u4e66\u6d88\u606f\u3001\u8bfb\u5199\u98de\u4e66\u7535\u5b50\u8868\u683c\u4e0e\u8bfb\u5199\u98de\u4e66\u591a\u7ef4\u8868\u683c\u7684\u901a\u7528\u8282\u70b9",
+    "permissions": [
+      "network",
+      "host-environment"
+    ],
+    "nodes": [
+      {
+        "code": "feishu.message",
+        "displayName": "\u53d1\u9001\u98de\u4e66\u6d88\u606f"
+      },
+      {
+        "code": "feishu.sheets",
+        "displayName": "\u98de\u4e66\u7535\u5b50\u8868\u683c"
+      },
+      {
+        "code": "feishu.bitable_read",
+        "displayName": "\u8bfb\u53d6\u98de\u4e66\u591a\u7ef4\u8868\u683c"
+      },
+      {
+        "code": "feishu.bitable_write",
+        "displayName": "\u5199\u5165\u98de\u4e66\u591a\u7ef4\u8868\u683c"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:live": "EPS_FEISHU_LIVE_TEST=1 vitest run tests/live.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "cordis": "4.0.0-rc.16",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

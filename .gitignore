@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local.md
+.env
+.env.*
+!.env.example
+reports/
+coverage/
+*.tgz
+*.tsbuildinfo
+.vitest/
+.DS_Store
+pnpm-debug.log*
