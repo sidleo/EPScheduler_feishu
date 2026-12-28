@@ -1,7 +1,7 @@
 /**
  * @epscheduler/plugin-feishu 独立黑盒集成测试（不 import 产品实现）：
- * - 用 sibling ../EPScheduler_v1 的 plugin-tooling 打包本仓库 → 离线 bundle → install-bundle 安装到隔离 server
- * - 依赖 sibling ../EPScheduler_v1 已构建（apps/server 与 packages/plugin-tooling）
+ * - 用 sibling ../EPScheduler 的 plugin-tooling 打包本仓库 → 离线 bundle → install-bundle 安装到隔离 server
+ * - 依赖 sibling ../EPScheduler 已构建（apps/server 与 packages/plugin-tooling）
  * - EPS_FEISHU_BASE_URL 指向本地 fake 飞书（本仓库 tests/helpers/fake-feishu.ts），不访问真实外网
  * - 覆盖：清单/节点目录/schema、feishu.message 校验与 skip/send/真实发送/错误映射/脱敏、
  *   feishu.sheets metainfo/read/replace/clear（值转换、range 优先级、last_col 清理旧行、skip_if_same、
@@ -14,9 +14,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ApiClient, describeResponse, errorShapeOk, type ApiResponse } from '../../../EPScheduler_v1/tests/helpers/client.ts'
-import { makeDraft, uniqueCode, type JobDraft } from '../../../EPScheduler_v1/tests/helpers/fixtures.ts'
-import { REPO_ROOT, startInstance, TEST_ADMIN, waitFor, type ServerInstance } from '../../../EPScheduler_v1/tests/helpers/harness.ts'
+import { ApiClient, describeResponse, errorShapeOk, type ApiResponse } from '../../../EPScheduler/tests/helpers/client.ts'
+import { makeDraft, uniqueCode, type JobDraft } from '../../../EPScheduler/tests/helpers/fixtures.ts'
+import { REPO_ROOT, startInstance, TEST_ADMIN, waitFor, type ServerInstance } from '../../../EPScheduler/tests/helpers/harness.ts'
 import { startFakeFeishu, type FakeFeishu } from '../helpers/fake-feishu.ts'
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -41,7 +41,7 @@ beforeAll(async () => {
   const feishuDir = PLUGIN_ROOT
   const cli = join(REPO_ROOT, 'packages/plugin-tooling/dist/cli.js')
   if (!existsSync(cli)) {
-    throw new Error('Missing sibling EPScheduler_v1 build: packages/plugin-tooling/dist/cli.js (run pnpm build in ../EPScheduler_v1 first)')
+    throw new Error('Missing sibling EPScheduler build: packages/plugin-tooling/dist/cli.js (run pnpm build in ../EPScheduler first)')
   }
   // dist 缺失或源码有更新时重建，避免打包到过期 dist
   const distEntry = join(feishuDir, 'dist/index.js')

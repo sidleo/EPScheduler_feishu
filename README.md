@@ -19,13 +19,13 @@ Every node definition carries `plugin: { name: "@epscheduler/plugin-feishu", ver
 
 ## Standalone repository setup, build and test
 
-This repository contains only the Feishu plugin source; installed artifacts such as `dist/`, `node_modules/`, reports and tarballs are gitignored and not committed. Node.js 24+, pnpm 11+ and a sibling checkout of the main EPScheduler repository at `../EPScheduler_v1` are required. `pnpm install` here installs only public dev dependencies (`cordis`, `typescript`, `vitest`, `@types/node`); the plugin itself has zero runtime dependencies.
+This repository contains only the Feishu plugin source; installed artifacts such as `dist/`, `node_modules/`, reports and tarballs are gitignored and not committed. Node.js 24+, pnpm 11+ and a sibling checkout of the main EPScheduler repository at `../EPScheduler` are required. `pnpm install` here installs only public dev dependencies (`cordis`, `typescript`, `vitest`, `@types/node`); the plugin itself has zero runtime dependencies.
 
 Dependency resolution reuses the sibling checkout without copying its code:
 
-- TypeScript resolves type-only imports from `@epscheduler/sdk` through `tsconfig.json` `paths` to `../EPScheduler_v1/packages/sdk/dist/index.d.ts`.
-- Vitest aliases `@epscheduler/plugin-tooling` to `../EPScheduler_v1/packages/plugin-tooling/src/index.ts` for the contract-test helper.
-- Build the sibling prerequisites before build/typecheck/unit tests by running `pnpm build` in `../EPScheduler_v1` (at minimum build its `packages/sdk` and `packages/plugin-tooling`).
+- TypeScript resolves type-only imports from `@epscheduler/sdk` through `tsconfig.json` `paths` to `../EPScheduler/packages/sdk/dist/index.d.ts`.
+- Vitest aliases `@epscheduler/plugin-tooling` to `../EPScheduler/packages/plugin-tooling/src/index.ts` for the contract-test helper.
+- Build the sibling prerequisites before build/typecheck/unit tests by running `pnpm build` in `../EPScheduler` (at minimum build its `packages/sdk` and `packages/plugin-tooling`).
 - Packaging requires the sibling plugin-tooling build (`dist/cli.js`).
 
 ```bash
@@ -35,15 +35,15 @@ pnpm test          # unit tests; live tests are skipped unless EPS_FEISHU_LIVE_T
 pnpm build
 
 # Pack an offline bundle (release directory: eps-plugins.json + tarball)
-node ../EPScheduler_v1/packages/plugin-tooling/dist/cli.js pack --repo . --out /tmp/eps-feishu-release --release 1.2.2 --clean
-node ../EPScheduler_v1/packages/plugin-tooling/dist/cli.js index /tmp/eps-feishu-release
+node ../EPScheduler/packages/plugin-tooling/dist/cli.js pack --repo . --out /tmp/eps-feishu-release --release 1.2.2 --clean
+node ../EPScheduler/packages/plugin-tooling/dist/cli.js index /tmp/eps-feishu-release
 ```
 
 The generated `/tmp/eps-feishu-release/` directory contains `eps-plugins.json` and `epscheduler-plugin-feishu-1.2.2.tgz`, which can be installed through the offline-bundle flow. Packing reads `commit` from this repository's git HEAD, so commit changes before building a release.
 
 ### Integration tests (optional, require sibling server build)
 
-`tests/integration/plugin-feishu.test.ts` is a black-box integration suite migrated from the main repository. It uses `tests/helpers/fake-feishu.ts` (a local fake Feishu Open Platform), packs this repository with the sibling plugin-tooling CLI, installs the bundle into isolated `EPScheduler_v1` server instances and exercises the nodes over HTTP. It requires the sibling repository at `../EPScheduler_v1` to be built, including `apps/server/dist/index.js` and `packages/plugin-tooling/dist/cli.js`; the sibling test helpers (`client`, `fixtures`, `harness`) are imported from `../EPScheduler_v1/tests/helpers/`. It does not access the real Feishu API or require real credentials.
+`tests/integration/plugin-feishu.test.ts` is a black-box integration suite migrated from the main repository. It uses `tests/helpers/fake-feishu.ts` (a local fake Feishu Open Platform), packs this repository with the sibling plugin-tooling CLI, installs the bundle into isolated `EPScheduler` server instances and exercises the nodes over HTTP. It requires the sibling repository at `../EPScheduler` to be built, including `apps/server/dist/index.js` and `packages/plugin-tooling/dist/cli.js`; the sibling test helpers (`client`, `fixtures`, `harness`) are imported from `../EPScheduler/tests/helpers/`. It does not access the real Feishu API or require real credentials.
 
 ```bash
 pnpm test:integration

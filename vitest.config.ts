@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@epscheduler/plugin-tooling': fileURLToPath(
-        new URL('../EPScheduler_v1/packages/plugin-tooling/src/index.ts', import.meta.url),
+        new URL('../EPScheduler/packages/plugin-tooling/src/index.ts', import.meta.url),
       ),
     },
   },

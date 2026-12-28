@@ -19,13 +19,13 @@ EPScheduler 的通用飞书节点插件。注入 `nodes` 服务，在 `apply(ctx
 
 ## 独立仓库的依赖、构建与测试
 
-本仓库只保存飞书插件源码；`dist/`、`node_modules/`、报告与 tarball 等产物被 `.gitignore` 忽略，不提交入库。需要 Node.js 24+、pnpm 11+，以及位于 `../EPScheduler_v1` 的主仓库 sibling checkout。在本目录运行 `pnpm install` 只安装公开的开发依赖（`cordis`、`typescript`、`vitest`、`@types/node`）；插件本身零运行时依赖。
+本仓库只保存飞书插件源码；`dist/`、`node_modules/`、报告与 tarball 等产物被 `.gitignore` 忽略，不提交入库。需要 Node.js 24+、pnpm 11+，以及位于 `../EPScheduler` 的主仓库 sibling checkout。在本目录运行 `pnpm install` 只安装公开的开发依赖（`cordis`、`typescript`、`vitest`、`@types/node`）；插件本身零运行时依赖。
 
 依赖解析复用 sibling 主仓库，不复制其代码：
 
-- TypeScript 通过 `tsconfig.json` 的 `paths` 把 `@epscheduler/sdk` 的 type-only 导入指向 `../EPScheduler_v1/packages/sdk/dist/index.d.ts`。
-- Vitest 把 `@epscheduler/plugin-tooling` 别名到 `../EPScheduler_v1/packages/plugin-tooling/src/index.ts`，供契约测试助手使用。
-- 运行 build/typecheck/单元测试前先构建 sibling 前置：在 `../EPScheduler_v1` 执行 `pnpm build`（至少需构建其中的 `packages/sdk` 与 `packages/plugin-tooling`）。
+- TypeScript 通过 `tsconfig.json` 的 `paths` 把 `@epscheduler/sdk` 的 type-only 导入指向 `../EPScheduler/packages/sdk/dist/index.d.ts`。
+- Vitest 把 `@epscheduler/plugin-tooling` 别名到 `../EPScheduler/packages/plugin-tooling/src/index.ts`，供契约测试助手使用。
+- 运行 build/typecheck/单元测试前先构建 sibling 前置：在 `../EPScheduler` 执行 `pnpm build`（至少需构建其中的 `packages/sdk` 与 `packages/plugin-tooling`）。
 - 打包需要 sibling `plugin-tooling` 的构建产物（`dist/cli.js`）。
 
 ```bash
@@ -35,15 +35,15 @@ pnpm test          # 单元测试；未设置 EPS_FEISHU_LIVE_TEST=1 时跳过 l
 pnpm build
 
 # 打包离线 bundle（发布目录：eps-plugins.json + tarball）
-node ../EPScheduler_v1/packages/plugin-tooling/dist/cli.js pack --repo . --out /tmp/eps-feishu-release --release 1.2.2 --clean
-node ../EPScheduler_v1/packages/plugin-tooling/dist/cli.js index /tmp/eps-feishu-release
+node ../EPScheduler/packages/plugin-tooling/dist/cli.js pack --repo . --out /tmp/eps-feishu-release --release 1.2.2 --clean
+node ../EPScheduler/packages/plugin-tooling/dist/cli.js index /tmp/eps-feishu-release
 ```
 
 生成的 `/tmp/eps-feishu-release/` 目录包含 `eps-plugins.json` 与 `epscheduler-plugin-feishu-1.2.2.tgz`，可通过离线 bundle 流程安装。打包会从本仓库 git HEAD 读取 `commit`，发布前请先提交改动。
 
 ### 集成测试（可选，需要 sibling 服务端已构建）
 
-`tests/integration/plugin-feishu.test.ts` 是从主仓库迁入的黑盒集成测试。它使用 `tests/helpers/fake-feishu.ts`（本地假飞书开放平台），通过 sibling `plugin-tooling` CLI 打包本仓库，把离线 bundle 安装到隔离的 `EPScheduler_v1` 服务实例，再通过 HTTP 验证节点。它要求 sibling 仓库位于 `../EPScheduler_v1` 且已构建（包含 `apps/server/dist/index.js` 与 `packages/plugin-tooling/dist/cli.js`），并直接从 `../EPScheduler_v1/tests/helpers/` 导入 `client`、`fixtures`、`harness` 测试助手；不访问真实飞书接口，也不需要真实凭据。
+`tests/integration/plugin-feishu.test.ts` 是从主仓库迁入的黑盒集成测试。它使用 `tests/helpers/fake-feishu.ts`（本地假飞书开放平台），通过 sibling `plugin-tooling` CLI 打包本仓库，把离线 bundle 安装到隔离的 `EPScheduler` 服务实例，再通过 HTTP 验证节点。它要求 sibling 仓库位于 `../EPScheduler` 且已构建（包含 `apps/server/dist/index.js` 与 `packages/plugin-tooling/dist/cli.js`），并直接从 `../EPScheduler/tests/helpers/` 导入 `client`、`fixtures`、`harness` 测试助手；不访问真实飞书接口，也不需要真实凭据。
 
 ```bash
 pnpm test:integration
